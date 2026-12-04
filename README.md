@@ -1,2 +1,2 @@
 # GAMES
-CevanAI games collection
+CevanAI games + Classic games collection
