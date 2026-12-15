@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="sk">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -111,66 +111,133 @@ dialog pre{white-space:pre-wrap;overflow-wrap:anywhere}dialog p{margin:8px 0;col
 #app:is(:fullscreen,:-webkit-full-screen) .control-stack{padding-inline:2px}
 #app:is(:fullscreen,:-webkit-full-screen) .direction-pair:not(.vertical){gap:clamp(16px,2.4vw,28px);transform:translateY(clamp(12px,3vh,20px))}
 #app:is(:fullscreen,:-webkit-full-screen) .direction-pair:not(.vertical) .dir{flex-shrink:1;min-width:36px}
+
+/* Layout traced from Martin's phone screenshot. Positions are rail-relative. */
+#app{
+ --safe-left:max(4px,env(safe-area-inset-left));--safe-right:max(4px,env(safe-area-inset-right));
+ --safe-t:max(4px,env(safe-area-inset-top));--safe-b:max(4px,env(safe-area-inset-bottom));
+ grid-template-rows:minmax(0,1fr);padding:var(--safe-t) var(--safe-right) var(--safe-b) var(--safe-left)
+}
+#stage{padding:0}
+#left,#right{position:relative;container-type:inline-size}
+#left #bar,#left .control-stack,#left .actions,#play .direction-pair,#rightTools{display:contents}
+#left .identity,#play .tool,#play .dir,#play .action-button{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);margin:0}
+#left .identity{--x:47.3%;--y:5.8%;display:block;width:94%;text-align:center;overflow:visible}
+#left .identity strong{font-size:clamp(21px,min(7.5dvh,26cqw),51px)}
+#left .identity span,#left #mirror .mirror-label{display:none}
+#play .tool{
+ width:var(--w);height:var(--h);min-height:0;min-width:0;padding:2px 3px;
+ border-radius:clamp(7px,2.1dvh,14px);font-size:clamp(10px,min(3.35dvh,13cqw),24px);line-height:1.04
+}
+#play #fullscreen{--x:48.8%;--y:18.7%;--w:62.6%;--h:9.1%;white-space:normal}
+#play #mirror{--x:47.4%;--y:30.4%;--w:40.7%;--h:8%}
+#play #mirror .mirror-mark{font-size:clamp(15px,3.8dvh,28px)}
+#play #filter{--x:25.1%;--y:8.4%;--w:36%;--h:8%}
+#play #sound{--x:69.7%;--y:8.4%;--w:36%;--h:8%;white-space:normal}
+#play #menu{--x:47.3%;--y:21.9%;--w:78.4%;--h:8%}
+#play #saveMenu{--x:46.5%;--y:34.8%;--w:78%;--h:8%}
+#play #gameStart{--x:47.1%;--y:44%;width:44.6%;height:8.7%;min-width:0;min-height:0;padding:1px;font-size:clamp(11px,min(3.7dvh,14cqw),25px)}
+#play #fire{--x:45.9%;--y:88.7%;width:66.1%;height:18%;aspect-ratio:auto;font-size:clamp(13px,min(7.2dvh,19cqw),44px);letter-spacing:.025em}
+#play #fire::after,#play #fire::before{inset:13%}
+#play .dir{width:min(43.5cqw,17.55dvh,108px);min-width:0;aspect-ratio:1}
+#play .dir[data-direction=left]{--x:22%;--y:66.1%}
+#play .dir[data-direction=right]{--x:74.3%;--y:66.1%}
+#play .dir[data-direction=up]{--x:41.4%;--y:64.8%}
+#play .dir[data-direction=down]{--x:41.4%;--y:86.9%}
+#app:is(:fullscreen,:-webkit-full-screen) .direction-pair:not(.vertical){transform:none}
+#app:is(:fullscreen,:-webkit-full-screen) .direction-pair:not(.vertical) .dir{min-width:0}
+@media (orientation:landscape){
+ #play,#play.is-mirrored{
+  --rail:clamp(74px,12vw,105px);--gap:3px;
+  --fit-width:calc((100dvh - var(--safe-t) - var(--safe-b) - 2px) * 4 / 3 + 2px);
+  --free-width:calc(100% - var(--rail)*2 - var(--gap)*2);
+  grid-template-columns:minmax(0,1fr) minmax(0,min(var(--fit-width),var(--free-width))) minmax(0,1fr);
+  gap:var(--gap);align-items:stretch
+ }
+}
+@media (orientation:portrait){
+ #play{grid-template-rows:minmax(0,1fr) clamp(242px,38dvh,350px);align-items:stretch}
+ #left .identity strong{font-size:clamp(20px,7vw,34px)}
+ #play .tool,#play #gameStart{font-size:clamp(11px,3.1vw,16px)}
+ #play .dir{width:min(35cqw,16dvh,65px)}
+ #play #fire{width:53%;font-size:clamp(16px,5vw,25px)}
+}
+#play #fire{background:linear-gradient(145deg,#747676,#141719 52%,#434649)}
+@container (max-width:110px){
+ #play #filter,#play #sound{--w:41%;font-size:clamp(8px,11cqw,10px);padding-inline:1px}
+ #play #fullscreen{font-size:clamp(9px,11cqw,11px);padding-inline:1px}
+}
+#play #fullscreen{font-size:clamp(9px,min(3.1dvh,10.4cqw),20px)}
+@media (orientation:portrait){
+ #play #mirror .mirror-mark{font-size:18px}
+ #right .dir{width:min(35cqw,calc(clamp(242px,38dvh,350px)*.19),60px)}
+}
+@media (orientation:portrait){
+ #play #mirror{padding-block:1px}
+ #play #mirror .mirror-mark{font-size:14px}
+}
+#play #filter,#play #sound{font-size:clamp(8px,min(3.35dvh,8.7cqw),20px);padding-inline:1px}
+
 </style>
 </head>
 <body>
 <main id="app">
-<header id="bar"><div class="identity"><strong id="activeTitle">Amiga</strong><span>Amiga</span></div><div class="tools">
-<button id="filter" class="tool" aria-pressed="false" title="Prepnúť spôsob zväčšenia">Pixely</button>
-<button id="sound" class="tool" aria-pressed="true" title="Zapnúť alebo stíšiť zvuk">Zvuk</button>
-<button id="fullscreen" class="tool" title="Zapnúť alebo vypnúť celú obrazovku">Fullscreen</button>
-<button id="mirror" class="tool" aria-label="Prehodiť ovládače" title="Prehodiť ovládače" aria-pressed="false"><span class="mirror-mark" aria-hidden="true">⇄</span><span class="mirror-label">Prehodiť</span></button>
-<button id="saveMenu" class="tool" aria-haspopup="dialog">Pozícia</button>
-<button id="menu" class="tool" aria-haspopup="dialog">Menu</button>
-</div></header>
 <div id="play">
-<div id="stage"><div id="frame"><canvas id="amiga" class="game-canvas" width="320" height="272" aria-label="Obrazovka hry"></canvas><canvas id="enhanced" width="640" height="544" hidden aria-hidden="true"></canvas></div></div>
-<div class="side" id="left"><div class="control-stack">
-<div class="actions"><button class="action-button" id="fire"><span class="action-label">FIRE</span></button><button class="action-button" id="gameStart" title="Kláves F1"><span class="action-label">START</span></button></div>
-<div class="direction-pair" role="group" aria-label="Pohyb doľava a doprava">
-<button class="dir" data-direction="left" aria-label="Doľava"><span class="direction-arrow" aria-hidden="true"></span></button>
-<button class="dir" data-direction="right" aria-label="Doprava"><span class="direction-arrow" aria-hidden="true"></span></button>
+<div id="stage"><div id="frame"><canvas id="amiga" class="game-canvas" width="320" height="272" aria-label="Game screen"></canvas><canvas id="enhanced" width="640" height="544" hidden aria-hidden="true"></canvas></div></div>
+<div class="side" id="left">
+<header id="bar"><div class="identity"><strong id="activeTitle">Amiga</strong><span>Amiga</span></div>
+<button id="fullscreen" class="tool" title="Toggle fullscreen">Fullscreen</button>
+<button id="mirror" class="tool" aria-label="Swap control sides" title="Swap control sides" aria-pressed="false"><span class="mirror-mark" aria-hidden="true">⇄</span><span class="mirror-label">Swap sides</span></button></header>
+<div class="control-stack">
+<div class="actions"><button class="action-button" id="gameStart" title="F1 key"><span class="action-label">START</span></button><button class="action-button" id="fire"><span class="action-label">FIRE</span></button></div>
+<div class="direction-pair" role="group" aria-label="Move left and right">
+<button class="dir" data-direction="left" aria-label="Left"><span class="direction-arrow" aria-hidden="true"></span></button>
+<button class="dir" data-direction="right" aria-label="Right"><span class="direction-arrow" aria-hidden="true"></span></button>
 </div></div></div>
-<div class="side" id="right"><div class="direction-pair vertical" role="group" aria-label="Pohyb hore a dolu">
-<button class="dir" data-direction="up" aria-label="Hore"><span class="direction-arrow" aria-hidden="true"></span></button>
-<button class="dir" data-direction="down" aria-label="Dolu"><span class="direction-arrow" aria-hidden="true"></span></button>
+<div class="side" id="right"><div id="rightTools"><button id="filter" class="tool" aria-pressed="false" title="Toggle pixel filter">Pixels</button>
+<button id="sound" class="tool" aria-pressed="true" title="Toggle sound">Sound</button>
+<button id="menu" class="tool" aria-haspopup="dialog">Menu</button>
+<button id="saveMenu" class="tool" aria-haspopup="dialog">Save State</button></div>
+<div class="direction-pair vertical" role="group" aria-label="Move up and down">
+<button class="dir" data-direction="up" aria-label="Up"><span class="direction-arrow" aria-hidden="true"></span></button>
+<button class="dir" data-direction="down" aria-label="Down"><span class="direction-arrow" aria-hidden="true"></span></button>
 </div></div>
 </div>
 <dialog id="settings">
- <div class="dialog-head"><h2>Ovládanie a nastavenia</h2><button class="tool" id="closeMenu">Zavrieť</button></div>
- <p id="controlsUgh"><b>FIRE</b> alebo <b>medzerník</b> otvorí menu hry, posunie intro a počas hrania hodí kameň. <b>START</b> alebo <b>F1</b> spustí hru z jej menu. Na lietanie použi joystick alebo šípky.</p>
+ <div class="dialog-head"><h2>Controls and settings</h2><button class="tool" id="closeMenu">Close</button></div>
+ <p id="controlsUgh"><b>FIRE</b> or <b>Space</b> opens the game menu, advances the intro, or throws a rock during play. <b>START</b> or <b>F1</b> starts the game from its menu. Use the joystick or arrow keys to fly.</p>
  <div class="menu-grid">
- <button class="tool" data-key="Escape">Späť do menu · Esc</button>
- <button class="tool" data-key="KeyP">Pauza v hre · P</button>
- <button class="tool" data-key="F2">Kód úrovne · F2</button>
- <button class="tool" data-key="F3">Náročnosť · F3</button>
- <button class="tool" data-key="F4">Počet hráčov · F4</button>
- <button class="tool" data-key="F5">Rekordy · F5</button>
- <button class="tool" id="showKeys" aria-expanded="false">Klávesnica</button>
- <button class="tool" id="reset">Reštartovať hru</button>
- <button class="tool" id="backGames">Úvodná obrazovka</button>
+ <button class="tool" data-key="Escape">Back to menu · Esc</button>
+ <button class="tool" data-key="KeyP">Pause game · P</button>
+ <button class="tool" data-key="F2">Level code · F2</button>
+ <button class="tool" data-key="F3">Difficulty · F3</button>
+ <button class="tool" data-key="F4">Players · F4</button>
+ <button class="tool" data-key="F5">High scores · F5</button>
+ <button class="tool" id="showKeys" aria-expanded="false">Keyboard</button>
+ <button class="tool" id="reset">Restart game</button>
+ <button class="tool" id="backGames">Title screen</button>
  </div>
- <div id="keypad" hidden aria-label="Klávesnica Amigy"></div>
- <p>Gamepad: ľavá páčka alebo D-pad, A = FIRE, Start = F1. Hráč 2: druhý gamepad alebo W/A/S/D a Shift.</p>
- <p><a class="info-link" id="license" href="#licences">Licencie a zdrojové kódy</a></p>
+ <div id="keypad" hidden aria-label="Amiga keyboard"></div>
+ <p>Gamepad: left stick or D-pad, A = FIRE, Start = F1. Player 2: second gamepad or W/A/S/D and Shift.</p>
+ <p><a class="info-link" id="license" href="#licences">Licenses and source code</a></p>
 </dialog>
 <dialog id="saveDialog">
- <div class="dialog-head"><h2>Herná pozícia</h2><button class="tool" id="closeSave">Zavrieť</button></div>
+ <div class="dialog-head"><h2>Save state</h2><button class="tool" id="closeSave">Close</button></div>
  <div class="menu-grid">
- <button class="tool" id="quickSave">Uložiť v prehliadači</button>
- <button class="tool" id="quickLoad">Načítať z prehliadača</button>
- <button class="tool" id="exportSave">Uložiť do súboru</button>
- <button class="tool" id="importSave">Načítať zo súboru</button>
+ <button class="tool" id="quickSave">Save in browser</button>
+ <button class="tool" id="quickLoad">Load from browser</button>
+ <button class="tool" id="exportSave">Export save file</button>
+ <button class="tool" id="importSave">Import save file</button>
  </div>
  <p id="saveStatus" role="status"></p>
  <input id="readBackup" type="file" accept=".amigasave,application/octet-stream">
 </dialog>
 <dialog id="credits">
- <div class="dialog-head"><h2>Licencie</h2><button class="tool" id="closeCredits">Zavrieť</button></div>
- <p>Ugh! © 1992 Egosoft / Play Byte. Disketa pochádza z dodaného archívu.</p>
- <p><a class="info-link" href="https://github.com/geekychris/vAmigaWeb/tree/gitwebsite-build" target="_blank" rel="noopener">Zdroj použitého zostavenia vAmigaWeb</a> (GNU GPL v3) a jadra vAmiga (MPL 2.0).</p>
- <p><a class="info-link" href="https://github.com/naTmeg/ScriptedAmigaEmulator/tree/8ebce7b8beb9ebe243e5ea7b5150b3f16f665303" target="_blank" rel="noopener">Zdroj zvukového workletu SAE</a> (GPLv2 alebo novšia).</p>
- <p><a class="info-link" href="https://github.com/aros-development-team/AROS/tree/3ffc074471" target="_blank" rel="noopener">Zdroj AROS Kickstart</a> · AROS Public License.</p>
+ <div class="dialog-head"><h2>Licenses</h2><button class="tool" id="closeCredits">Close</button></div>
+ <p>Ugh! © 1992 Egosoft / Play Byte. The disk image is from the supplied archive.</p>
+ <p><a class="info-link" href="https://github.com/geekychris/vAmigaWeb/tree/gitwebsite-build" target="_blank" rel="noopener">Source for this vAmigaWeb build</a> (GNU GPL v3) and the vAmiga core (MPL 2.0).</p>
+ <p><a class="info-link" href="https://github.com/naTmeg/ScriptedAmigaEmulator/tree/8ebce7b8beb9ebe243e5ea7b5150b3f16f665303" target="_blank" rel="noopener">Source for the SAE audio worklet</a> (GPLv2 or later).</p>
+ <p><a class="info-link" href="https://github.com/aros-development-team/AROS/tree/3ffc074471" target="_blank" rel="noopener">AROS Kickstart source</a> · AROS Public License.</p>
  <details><summary>GNU GPL v3</summary><pre>                    GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
 
@@ -1312,12 +1379,12 @@ the APL or the [___] License.&quot;
 </dialog>
 <div id="notice" role="status" hidden></div>
 </main>
-<section id="front" aria-label="Spustenie Ugh!">
+<section id="front" aria-label="Launch Ugh!">
 <div class="game-list">
 <h1 class="library-title">Ugh!</h1>
 <div class="front-card"><div class="cover " style="background-image:url(data:image/webp;base64,UklGRhQcAABXRUJQVlA4TAgcAAAv4oAsAP+AkI0kVeEUnuX0X+EVBuE1ELRtm1AohYEbhaE8hUJ4KCCEZCun8BWeQgopZJtCCk/hEJr/AP//rhUPKpVCpFApBCOVwiOYYB4SgQKEVpHddpbTMRnT67X2DuMoSNuAaf3r3pEQEROAK+mr2rZtW2gb6Wa0pCqkkgEBgZeU/v83OWsfJNk9+q3HPhH9lwUALBtYwZl1aWRRb3zbliQ7bCML9oi0SJrCwd6AAjN2XP//b+L0AbVj0fvaHdF/h7KtxM0TCm40sS6o/YJ//h9l2O+S9v84vv3+o9/3nXfxP6tq55dLp9+Sbvt/FzpLAP7YI8DDv438HuAnn8W0a9jOx2LE+0/N0Go4V++xnY9E5B/7ezr/kVzZXfMuwsO1iSP+seWfrwnJn0E4EO4PCLrVnxvTS6cwBsIX3NqRiNoP/qFpAD2IffBtP3ryCCFyhB/f83U6lj+XL7xXCPv3mHpA/lCa5fnCac3pvn83gaEfKnWdp8skqSvfQD8kt3W+fL1cSC/QE7+Pbj8Xq6rnKidm6TItJf19Gms/Du9sZN2rTezcWLPmSSqpF/jL5EZ+LM0Wlpp6vuicyDJfpIWQ8JcJtH+30zvpyLflwnmxVudlzY09llg7cSJVcvq75BuAR+2Ndj4nZJrP3LTiKKnlCqrW+UtOS+mJf5Me08KscMfhw/18XDovJH5Yt1ubUExAnNe/auZBhvnv3h3oQKc7zEnL7IVsXarmHs+lVSWC8clx8UqW0/69p36TzuxuedqSE2lL7qgpE9F80nu50IvPQjPfhz8vvOi82NPCyVJLzMUQGG/sUX0BXaag7N+Hy8t0gNPFp6Umn7sdpQ2Q5NGXrwspAa2dvjNyYiRbppKaw1RXa6l58OTaPAPwommZfCDdv5EQp6y4t7JMOVWPShKVDYIncuk0AKzN6fad29jz5rQVwUZv0W0UjKl0uJGLHOCWpIe9pRtJSf9KPXFOnVf8kNWuXd88XDfV0qkigOAJHq6yN1aJJHvf18N0PztaytbUtci2sVOaJSE4zfzq4jHsrebVZ0FlJrp3okfP6eNBC0+HMtfkDKm/AidtjJi9+sWjx9ibB4kZQ5HoIT1qFm78zgsZN1NnBb7TkzgPgoPkOsbOPK9V6ZbWnKhMrpxZQPGEB+eKu3S2amxLWWsySqQj8O4CsBChDh2BGcZETVxhQaegwMoFE/7VLvdkWAs9xTsMFEKWC6O3KFGZFgk+xrLUltQpJzVBlkDx+UB6/GtOuL+xwq1Zujm6dPbhmracBmAHmF2HCzLTWoJvkpvQTWFQOpEMCbddJ4dJHf31EcjaPdpGIP2DLEN0SWzPBr6mTHVgZuk0B7OJJzfLTm3j3dvSLTp/6N2jY2A9wLDjKXaZxtq5WLUaiMUlZ47NnlfkZlsf2YjN2eHRyvlrDAGG8eoM3gqs6GWVCVq7wXxHSq6GrBNPemTbrLdnB8j9Y4DsUKi7LgTch7Vx+rYiawAPFSrl4goH5TzxxHTr6O3Zsbm8vX+8RtgBCMhpHwN4NbnXwh6XvMNUBZKqs4K502bu7m+8f7wDokQUgMAQGXEb7OE9p9rapZqbzqKxGlT30zVxLVlUoDOrrLwHXLt0DtAAU8Q6iN7SXDp7O4IcWIVdoCudwPZwsID5k+LWwXTt8T3ido+YAIJoRw1R5qWlVsuqoEHP2O8w7UlZqfXElcuKxrCRpTMq99SBbQLxgQvbBlCHlwCEqE/8SwMLFZz9u/oo+6RAqQbuZAcYWSYfRFB1Zq7tfIr/7NhUHt+hfHAkbARFeDSs42tLkqDv+fi6d2ZQIARiNKWQXruyn82tIobNaxNTAOZFJgKQIAM7G7OjAn/SoY9IGlENhkOpjKGmUxHsZD7/n/jRQQz/vPb0/jzquEyeF0CMOm7uU7cEXe8TsXIGkqu+jOFvVDVemGsMJ6Kd23Xju5Nd37h7M/3vn/8zOSu74zhBAuEyIlS+wWKc2WAULQGmV0W6wVmieSChKb1uS8NwGkI3A6Ly1dhnqpfPRGS1ES4uhPATzlSU0ddfnbwxa8f6MRL47FYZFFyyaargaJ5F9QUq7Nu6JngASJEArF0bQ3Qw7WLpkj4GXos57um12qqILvxdrpFgA4RGTM6QeRK8QaD5YREkDIIjI+DKaCQ6bgO8cw0gbR4DX+bqBIqtHDOl+6lgfBuGX9Kb4MNmdXAIynFLucfxg2WA8cfdBxn8QlBhrNlg37efBcH2pjG9XQFl9QyA0+IxuKlnNobJWkuEjT5ud6VBQCnU5LXDmOEpxN6THwwAy4gvoQBd02IHaMVw7mZbzaHgWeXgLLKiUgxcD5MGlPZzVHsYLqstDj+ajlEoBf0dz4g8yRbY2PoFmq0fwK75eEAFE0wlBhusYqcgPETpcWm7Hsu2ztTUcfmC6AxRMjXv3S5hzV3w9DnZ0jm28gpPHLNydYr2oJHNH+UcVW7NGzRMO/SiQ5nWmZxAdAJANX9EuDhJgzA6+PJideANSzFOmhsKAU9eTiL25tEt+aVjpV0PpAOFvl7wH3le09LAXlPZcGHD3TjvbjOXNd6skGFWk9sdZ1bAOQzSQPx23g7ZsSB5mcssARM22D1lOIFAliALj6gnLWv09w0LWgjxexydToAgSDvm/rEEFQ0gh6aD5/wlaTRtgFJb6nLCE6aYeXfPEpQCNQTjq+MUPvJOFJv0ADucwCCuykKepwK+9K8XUtIhJd9xK5SX1veyv79+vpM3d6188752CeUVTime/kisRcPHzFS6CLRI8LcfGOBUblvXjuFkGUrOo13p7fPj5ZN8FRyHy79xZScH3ok/dwKrlWbXY4YF16GFK2ThdpyLpc6ZXV4dkh6FFmWGYruzH7YMICluecKVvz3vGcuebKXSmK5B09boK+iC687iJHVAc61Jb1LUjqAOuEvJhNOT++fLK9+75I0JIlDhCFLi/rzMgjRwkpszlsprF1opV0jYhpPeZENv7BiViiXAPfQ3/PzgK/fO/jjgOwbRuYT9lHHXczJsO80tBg0dJvg9AaKADBJWguJ4iAH+5GBTgtNaPzf9eBV6kwZhxbgkR3hlPWepZO4kwa+ZqsVmgUstw3FZoTz0aJMrRJKo66EWuZJN6CmSQ8craPgKxU1JdJdFeO2PF6r708llmgG9ALoAxHs7pSg8BVsD2wVDT/LV+0gb6I3DltTgHMwknE6Iezk0BBKmEie/qHk66ZeWMLrx5JFZAriDJYHrmIV5Le5pTCW6jKODiaGGDQnOFFD4gqHfCI4x5DcLeGEgS/uzSQBsrrmSjPCJL/zZQBVSsCHy5p1YPrQrKsNQ8MbI8iCMdmzFfz5v0RLiQIny3yfgKenu8QWglbWBq4qbq2KN4ZDMSYKjExwSW8rmUatyRZgXUrJFRyNOj6JGgURUj7lV/3GuYdULFfRURMM11l2m1doWrGQL0SAo2JEO5voIUsNrsJgSdm4kYCHHvabEhg5nKm1gJWQ/He1clxlcdF0Wa3r7NbAFsIH7QYYSv4QobLmL4bnBYArDeWzxpS3YHUxrQOFZsT8apgmUp6Q713lBiKVtccHAnt4xeE9RvlvDB9sK4TaPIvRyDXqMaISFD1DEOKsBYUUoJ4Fb3ARpB2dxz0Y0AElNS+7jIbxYTyI4dPE9UyH+xHHNlAibA2gp14JEv774nCafTKKLGMZ9G1HQtR1AQvFExBLgNevASdpYDC8f4krLNY09p0orWJPsH3kN5oTzs8coVZaMEBQNLoZVWo3fVTbAQ97Z06zLXB2k1czEwUGDsdDAwoPYxGbg+eLpn8BZMXHQV8L+hczQ5GGGAFASlFOCYg9hINp9fwpgqAkX2dCUzHbo9nYMNweFOCi4dDOeb2HPgifQoAieJFdAlaBQIJLkaOu2XR8Wlm7PEaEBvE8UhjHPktM1yg1QxrCAeXHKcNMsnJzLYISP0MkRKHrKUYIhPSTAxd6fAZJDfie2iRVzIG7oXcCrH2BTHaGgk0hArjAIvAWFdjN+QQ3Ag/cGwSTkJFcfjD6FSIaoyXBoX9+2a895YHvG7LiOclYAiDCoobgpgpLMYbGlw7YbC+EMHlZCUB/BkwiiD5CrpXp1qDfcNVk5xBWxDXIc6tCC9++4ftObDOZ2EYCtHcpC/eFTCb9tU3qIroBnEHp8U7VdfZiSHbbRKt+OAYuXMCcAhb9/OIyHLsPgRxMBr8NBCv39YDgF/PJ/+tUDChsmxzOIu6Galg31GgBLyd5G2DTm3aHfJSfp6RV43WDZRDkX1bQ+SpJqGChKmC5ybt3owUQ8CDfAj8kWdJFVhxjXm/WQlgGPDu6XNt4EvCVwdhXGDFXJdxUcLqRjF5m9IC8j9cV44xEDu+k/yuF2fjbxIzJC2Xv8z23wX7dBIFaVqW57eVha4Rw7eqqHaw/wNfh7wRyvBNUMzXAy+334bVx8K3X6/74FbFUlY9d58iPCZM/bT8lAlOYFVIs0Gpdhd1hGrO+exsF7vB2AeSm2h+wbv5IyXtXXtlAMPERXm1d+nL4tt61qSM7frLu/4tjHvwhR2ttbH93//IzuYfGtsMjlHueRQ5j8pY89D9RQ9Vt0/h0jAdHmPqiygzB/JQgkMyy9PbjNj3mKhj4ahnhqEFYJGs4hU+z7E32e7UeV9xyDf8YkUGxwOozDnIi3yP/+a080af3iVtfYo26Aqj3tlJmbl1s/bOXiudDGCFR8i3FtJ9Q8FQrDVrdhUVJGaQrGClL+YWnaW1xVe74Avr4/M4quXa3uacERYI84bDfOgL3L0lcw1V7fHDCQKR4Oii2cr+yB028FYlchgSEeRHGTvj9GCWuzTjHeVdECKjtyfOpd9vitRV5zfOFEZM+8tREHLPSDEwU7JIDkIBILMcjVDFbALxK119bgk2l9FDBkCWQE0jNa/xj8sppEL6TVtn7y/t46NIu86poYmaVCuMe/Rm99tKyzHyGsw23IjJHQMcNY2b4SrFYHylNQLcbNgtnzT/BTTPfYEYthLMkUxCJQTF7qOwt3/0bBDrYUGRRCLR6uoaapYfdUaxv6Zq4G2LvcJry7kAw0cUDC/F6DYjsEgpwnaa2qKSbgiGAz4aNAWV7XgoXv3/SsBGFYTxbZ9CRDF1tL86OASoIj1r6tKAEJPyHDOwqPFixhEBucPtstEATDPANtSMLTBAtfBVSSPCNMEeYdka9vGCu4r06WtGAm5J2ja5Vkz7H4qywCmRtpXqPEFimR4iI4ScFhkvFKFMXE8sZrY4LZ4myQ0kIZUJsDPhjvtINcKtGuM9ueokux6rayKVhpNgXjiZJQf0eqCb0MGdZVCVI+/kAM6ilaGYkKfJYyMQpGXSMkrOJV/KukD5j8vn+sxBWxKzgcSyzC9wwekDeneTRFE+/eVln6FSxB+Q2hTmyLIvQIcu1QT2o3aWRvFX6HlMtchhdCwrZgYpmwPldi0JWSTH6PlWm4cqRY6GOxKK5pRStYolHZkl5NpJrUmsFJhUhs5jV5E6Cor7gKHbN+YRd9dM2vS30kzUaZi2KZYsVK6Yup1FBMrfiJ9m5Thh5W2AaisCzi1gY0FaJZLAURS6xQFRkpE1b+wqTdfOeElfypX3q38p2s0DFviqKZbFF/tF3k1oSCatVIFgRgLMtiaDXiUVSOkBmi7okvoQvIVLqwlvaqzHg2qybyhwqiHmVllGgqbeyCgo/oCUkIAKWXotlEN3nNaGygAZkz38VUIqLFSHiqsxybxysBDSJ9xhuSMp95aIURPZAKsra+7guKJ0MkoUvCvFsWBMVvClyWoOExubFE8s4Y8PURh19aIHUqcq4S1aB/qFM+2A2EbeyuVfyzEjNZhjd5O1wCsvnnDZrljy35UsRnDPzGDlehu17+YMFYV3cuIve8jJssCdbtoJWZd50qmEX8iMsfLUD9IGTarwcp7DOpse7Qd7wg6mvPt9x6jD35WVU+I3Q9qGhF2j6Bmv31ElcTz+OGTZSQ/XomaueuT0QV9FDnwDZ6cwcJ63x/O4Ui1b5DsRNdsiXpFAtrByqXX88KVGSl+4qWZ/0COsgqcKru/KyqksLpujEPAAn7DpQHM8mfyBg3nfdfjJU+KMlcLmdZ+Xfj3TQ3QsrDQNj6PQW9OqGGHaj8Ao9c+h3AXlEqW1v4R0a37pLDCfXIa8chyLyNwnE2VuPk6iTJCJrqvMW5H7G+7WDduc0SI4RwiH/IwnghuEOOJb+cQgwuFGMZQSGQVI48VgUcJfkl0NQc6gBr8gsydemkbTV/lTANl34WkbeT2Wwa5XqvjNIkXpXYwMQEJwotodtphF5bQOw6X3bYcsTI60LIrg/egNAw35Hton69nJBL/SRwqWLbgdtRXPmklEi+nTgdbyfuYoQP9TktKKfsIKQZe0PcJa9xc1Uwl7ReiFl1jnzpfJH62RfKBOQNudRVMSJFm8U8JaooLamNT/742vvp3xJRU20iz1WVRPBGop1xG8gVTAJieKdPdQ7x0ZbkfLJ3cx83ntkLKNAdV4T3PKmXzSunz0vXq5pOFVHLkni5lpnb/f3ypI63tUytmc2ccrDPGoJUJ0LMfxGcuv7I3bBHIZzosAxz5OnT0PwYREflSI0JiA+3H8V8Kt7pvx4EGfrMAey/AyiUd9EcBW2eF2sKt4RXXfoIMNB2BbpwRRT3el77xrpfSfYLKjflqUdSXCO+dQK2TmqdUoeRfFSZS7XtzAGIKKpN5Bk9/U48LYd4B+k6kF3uLnWnJGdIbLXWDf19vXCGV6i5vtJgFkH8r3dy9U8stsEvesY9+38xUt2SToTIT2JjwqwFdokw1WUZOuZVNGGgJI2c1K32u2JQmuvmOR3ZVmmIDdn7j93DTtfvFxv4mNQvAok/oSTCrNAQzgztSVGkVrsu3vGKsR1GLzVegfjpumkdZA+0uiFvQ0sy+SzNNh7F/spvj7zX3vlbZc1HXbac1VBRJc3FlEPoLuSb2tbU9FyXgexCTIM5lg651Eei1CWWOHd8E9HlLjiZFXtmG3T5/b45pr5UjaJdGKE6tDtn5FKLVFKvk0CFz0wfMNFjXZ1qWK5MyM/XJUTioI65zzZS39KgkG1OMZcaUfX+v95Nshd2rjIPlKeAuu7WVtHcASAKQYXFJkiu7CbkB05n1qUHjtg+aMt7oyEij6QQASVzmfD77QQ2TPywZt32Z0y1A2I6R2fNuwRgZvrOrtLk82nPBYn4vXm9RsLlrDp/LKb0GMIoyNlREh0Qhbay+73epCzVOfXU2EToMhujwWTsCnBViUPlpfqxE2Keas9VZxzUO6lvgxhu3h1JUupOcYcpxRmkZgPI8m7VkmfqcZIZsyF8jEUuM8u65rEbuBBITkuxAFfmgmtdg2NQL9a9LcO1k4UZFs1zBT7x5FMOiJFZ0FKueKe6o2yzNHmWlHgbTo6A+i5/XmY4dWJ+YiKrUGCTkNT30XVJkp4z5E9vA7cR5Tr7AmrnhyjJyS0aNcuCssRb9aA+WpC4RvmWiWy1jRdpgZPEVGMGbClnXiE123PPc52BeqF+uvRILMnmqbZkZwaFnbno1G48TIFyOwjtvXrw4qzHj1SYLCX6YDI34pUEKPYu5KIKMKqpQQMfDe0Qo4EwfoXl6R6cdeqQi/W2YRQIs1DB6qJXaXz+2avHLvNb4HXGU7Oct+rGHiW0CHsyJqF77jQaqILtZ9d7pHvbXbJSoBKjVViS87AFXCc9S9gvi7k+n65bMsPcZgHLLwpK1J417fuSv9uo+R2IlDEZPnAkIicb1yx2YjPta4drRv2FmHQLz8MsmKHUB49gtDj+BDxNV2RshCco7RLmwuxppAZHYcYUD3GMUjN8/3oLcg8GMkZKUt5kJ4eNBM8txWguxe2lfdU/Ud7L8WzxyHapIPYTe/QQIvOw4ir+xo7E3oMKbMO1oBXGJZvfjNxPpo2VnRt95NaP4VV+CTy4RLJG0AauGM5f+8IZ/AtYbMm9T/Mgvh/GrecdmTJM2NgAoP/WdIi7IPul0/SQMDfeFjGn1jh9FsBX4f4j5ydUMe9MCsnOXxTMmtoJ2XYc0Hq120cCJxILcR2WBkh2WJN86+SYJyIgKPUpoLsFJOVX8CNzJAbhp5Z/93HTraPqR0Hkhc89geThKnhN8HiJ/OLWJR++2pp+X5BO48Mi4gdvUSDH6D3B0dax1kVU98bwRg98S9qVyemhfWCWIqHLoBjmX8mE9dKgyi1iVPPjAbB3AOOHAZ//kai9bfYR5vbIzh5gJvmzSnzLlvk/qemsEjlOliH3vLkNk9KUh/RLfOokyq9BbPIX2XwS7FUuccQjx1+LIk8OidP35lA74FHqHJhR9AiwPqRypb73mjj6GckV60LVhychBbhL+CQEo05IVT4MIE5iqNdJzwYzAgUwJQoX1k7dvIxOED9X2QmxmbLPstmtGiu8ch/sGy4X4i7CToAwddl+bk7NYuZryTv7ucekIDdaytIVkZhUQMLYQI+4KS8C9LNegtCaPZifkBmCMT2mb7isBT7zXp7bq2GmREqKvoOiqLXMckYRjBI/yFqWCzPEK1sTtb9HLiIdgpJzMJ4T8XAovjHP3wFVFTDz+gwX6gAmEsl7L2gjZ/Q5gfiwnHDTrD8KzbwKKQsDF8ZaVgdwRvyTCtj0SOprZu+oub/a94EIltMdUpN3f+jVrZ0hdESWpgNVRBkQo+ASvRhorlPaqyVtEO57YkAVflCAPCPuYhFA0nzXdW1R/PfUQ0hcIyGGbDi4/odpbQnH0a2mVQABoZf3ungSByXxygI7GWM/Aaxji2kWd1Bn/7vuvt7zg0Du6dTxUVOvu418RreEiZNDYBlbTIbtecwhZpWXyKASZhaweAHIYcrilABFr79/yh9gpnXkglGtRwUgO41XSrMP/MMgZoCoh6C1CIy2ZBtHEcbZThiv8AOnHfzxkPdqXz8GHpY0GRgYQ2p65EqYB0rq9QHUNRaG8ZSktQVQfwGVjKCyIqGoqW6g7Ak7Kd2cFfeenwIrCASFFfSBPwuZLtkNZC2kS2AHeIQB50YHWCTJLS52q3mVqMqZdp9JGyFcYJa7yZ9yEP1zQI5TDAcE7xQgvhH7MsUtTi9+PMyc0cBAbB+WqVlkn1HXEMlACgokQFwnPTBB+Cn1KkfHjLIfutOKty0K8IFbIs75A+z7yMoclThDwSOTM5XGRuG7yJjsHX5HxDp8HbpF+Pd2ftDAkLt/rU9+teDXw5JuySetz2i1YpQwmBi+ScQp27qhEMjqIMAuESFbU/vR//JMVFcMcJNrNG6PHaL0Jc8qJ6CIfp0NlzFX8RS+dI8G9l/FDubmO3CCjoYYrEFQt3fSD6rGj/yW0B0LGu8fHk2e4ptoiNFeZuleboAZWLhZ/dqACeVEFpKb/vL3nP9Wx+6pWf2qcAC+qg7ILR+5rQBKxjk+ll9KxNstw8LNKErcE/nEorWAxdeRt0TgZxfr8Ud7U41qbCzdiWXCayliGeIyQLwGMgrnTTCrF15d0rOLA9ueuaNZbEI7ZRbnS3FP0DgoIIs83zr+N/9DM/d38Tqg3TEhq+Su/0FBBf+I9f+r4weuPle+b3j1yPTVhlb/6/4/J18Q/P8XHAQ=)" aria-hidden="true"></div><div class="front-copy">
 <div class="system">Amiga · 1992</div><h2>Ugh!</h2>
-<button id="boot" data-game="ugh">Spustiť Ugh!</button>
+<button id="boot" data-game="ugh">Play Ugh!</button>
 </div></div>
 <output id="status" aria-live="polite"></output>
 </div>
@@ -1367,7 +1434,7 @@ const invoke = (name, args=[], types=[], result='string') => Module.ccall(name, 
 
 function media(name, bytes) {
   const pointer = Module._malloc(bytes.length);
-  if (!pointer) throw Error('Nedostatok pamäte emulátora.');
+  if (!pointer) throw Error('The emulator ran out of memory.');
   try {
     Module.HEAPU8.set(bytes, pointer);
     lastNativeError = '';
@@ -1529,7 +1596,7 @@ function snapshot() {
   lastNativeError='';
   const json=JSON.parse(invoke('wasm_take_user_snapshot'));
   try {
-    if(lastNativeError || !json.address || json.size<8 || json.size>16000000) throw Error(lastNativeError || 'Snímku sa nepodarilo vytvoriť.');
+    if(lastNativeError || !json.address || json.size<8 || json.size>16000000) throw Error(lastNativeError || 'Could not save an emulator snapshot.');
     return Module.HEAPU8.slice(json.address,json.address+json.size).buffer;
   } finally { Module._wasm_delete_user_snapshot(); }
 }
@@ -1539,7 +1606,7 @@ function restore(buffer) {
   restored=false;
   media(game+'.vasnap',new Uint8Array(buffer));
   Module._wasm_draw_one_frame(performance.now());
-  if (!restored) throw Error('Snímku sa nepodarilo obnoviť.');
+  if (!restored) throw Error('Could not restore the emulator snapshot.');
   titleSeen=true;
   initialFrames=Math.max(initialFrames,2200);
   postMessage({type:'title'});
@@ -1557,7 +1624,7 @@ async function initialize() {
     audioRate=message.audioRate;
     enhanced=message.enhanced;
     screen=message.native.getContext('2d',{alpha:false});
-    if(!screen) throw Error('Herný obraz sa nepodarilo vytvoriť.');
+    if(!screen) throw Error('Could not initialize the game display.');
     pixels=screen.createImageData(width,height);
     enhanced.addEventListener('webglcontextlost',event=>{
       event.preventDefault();
@@ -1568,10 +1635,10 @@ async function initialize() {
     const config='AGNUS_REVISION=AGA\nDENISE_REVISION=AGA\nCHIP_RAM=2048\nSLOW_RAM=0\nFAST_RAM=0\nCPU_REVISION=2';
     const err=invoke('wasm_configure_multi',[config],['string']);
     if(err) throw Error(err);
-    if(media('Kickstart.rom_file',nativeData.rom)!=='rom') throw Error('Kickstart ROM sa nepodarilo načítať.');
-    if(nativeData.ext && media('AROS.rom_ext_file',nativeData.ext)!=='rom_ext') throw Error('Rozšírenie AROS sa nepodarilo načítať.');
+    if(media('Kickstart.rom_file',nativeData.rom)!=='rom') throw Error('Could not load the Kickstart ROM.');
+    if(nativeData.ext && media('AROS.rom_ext_file',nativeData.ext)!=='rom_ext') throw Error('Could not load the AROS extension.');
     media(game+'.adf',nativeData.disk);
-    if(!invoke('wasm_has_disk',['df0'],['string'],'number')) throw Error('Disketa sa nepodarila vložiť.');
+    if(!invoke('wasm_has_disk',['df0'],['string'],'number')) throw Error('Could not mount the disk image.');
     const power=invoke('wasm_power_on',[1],['number']);
     if(power) throw Error(power);
     invoke('wasm_set_display',['pal'],['string'],'void');
@@ -1884,7 +1951,7 @@ const saveStore = (() => {
       const request = indexedDB.open('amiga-retro-positions',1);
       request.onupgradeneeded = () => request.result.createObjectStore('positions');
       request.onerror = () => reject(request.error);
-      request.onblocked = () => reject(Error('Pamäť prehliadača je zablokovaná.'));
+      request.onblocked = () => reject(Error('Browser storage is blocked.'));
       request.onsuccess = () => resolve(request.result);
     });
     return dbPromise;
@@ -1920,7 +1987,7 @@ const saveStore = (() => {
   }
   function checkSnapshot(bytes) {
     if(bytes.length<128 || bytes.length>limits.max || bytes[0]!==86 || bytes[1]!==65 || bytes[2]!==83) {
-      throw Error('Súbor neobsahuje platnú snímku Amigy.');
+      throw Error('This file does not contain a valid Amiga snapshot.');
     }
   }
   function pack(record) {
@@ -1933,16 +2000,16 @@ const saveStore = (() => {
     return new Blob([header,meta,bytes],{type:'application/octet-stream'});
   }
   async function unpack(file) {
-    if (file.size>limits.max+4096||file.size<128) throw Error('Neplatná veľkosť zálohy.');
+    if (file.size>limits.max+4096||file.size<128) throw Error('Invalid save file size.');
     const bytes=new Uint8Array(await file.arrayBuffer());
-    if(!magic.every((byte,i)=>bytes[i]===byte)) throw Error('Tento súbor nie je záloha z tohto spúšťača.');
+    if(!magic.every((byte,i)=>bytes[i]===byte)) throw Error('This save file was not created by this launcher.');
     const size=new DataView(bytes.buffer).getUint16(magic.length);
     const offset=magic.length+2;
-    if(size<2||size>4096||offset+size>=bytes.length) throw Error('Hlavička zálohy je poškodená.');
+    if(size<2||size>4096||offset+size>=bytes.length) throw Error('The save file header is corrupt.');
     const meta=JSON.parse(new TextDecoder().decode(bytes.subarray(offset,offset+size)));
     const snapshot=bytes.subarray(offset+size);
     checkSnapshot(snapshot);
-    if(meta.digest!==digest(snapshot)) throw Error('Obsah zálohy je poškodený.');
+    if(meta.digest!==digest(snapshot)) throw Error('The save file is corrupt.');
     return {game:meta.game,version:meta.version,created:meta.created,buffer:snapshot.slice().buffer};
   }
   return {put,get,pack,unpack,checkSnapshot};
@@ -2024,7 +2091,7 @@ const saveStore = (() => {
     upscale = enabled;
     enhancedCanvas.hidden = !enabled;
     nativeCanvas.hidden = enabled;
-    filter.textContent = enabled ? 'Scale2×' : 'Pixely';
+    filter.textContent = enabled ? 'Scale2×' : 'Pixels';
     filter.setAttribute('aria-pressed', String(enabled));
   }
 
@@ -2264,7 +2331,7 @@ const saveStore = (() => {
     muted = !muted;
     if (worker) worker.postMessage({type: 'mute', muted});
     byId('sound').setAttribute('aria-pressed', String(!muted));
-    byId('sound').textContent = muted ? 'Bez zvuku' : 'Zvuk';
+    byId('sound').textContent = muted ? 'Muted' : 'Sound';
   };
 
   async function toggleFullscreen() {
@@ -2280,10 +2347,10 @@ const saveStore = (() => {
     }
   }
   byId('fullscreen').onclick = () => {
-    toggleFullscreen().catch(() => notice('Prehliadač v tomto režime nepovoľuje celú obrazovku.'));
+    toggleFullscreen().catch(() => notice('Fullscreen is not available in this browser mode.'));
   };
   document.addEventListener('fullscreenchange', () => {
-    byId('fullscreen').textContent = document.fullscreenElement ? 'Zmenšiť' : 'Fullscreen';
+    byId('fullscreen').textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
     if (!document.fullscreenElement && screen.orientation?.unlock) screen.orientation.unlock();
     layout();
   });
@@ -2313,7 +2380,7 @@ const saveStore = (() => {
   });
   const letters = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(letter => [letter, 'Key' + letter]);
   const numbers = [...'0123456789'].map(digit => [digit, 'Digit' + digit]);
-  for (const [label, code, wide] of [...letters, ...numbers, ['−','Minus'], ['Medzera','Space',true], ['⌫','Backspace',true], ['↵','Enter',true]]) {
+  for (const [label, code, wide] of [...letters, ...numbers, ['−','Minus'], ['Space','Space',true], ['⌫','Backspace',true], ['↵','Enter',true]]) {
     const key = document.createElement('button');
     key.className = wide ? 'tool wide' : 'tool';
     key.textContent = label;
@@ -2348,12 +2415,12 @@ const saveStore = (() => {
   byId('backGames').onclick=()=>showLibrary();
 
   function requestState(type,buffer) {
-    if(!worker||!active) return Promise.reject(Error('Najprv spusti hru.'));
+    if(!worker||!active) return Promise.reject(Error('Start the game first.'));
     const id=++nextRequest;
     return new Promise((resolve,reject)=>{
       const timer=setTimeout(()=>{
         requests.delete(id);
-        reject(Error('Emulátor neodpovedal.'));
+        reject(Error('The emulator did not respond.'));
       },10000);
       requests.set(id,{resolve,reject,timer});
       worker.postMessage({type,id,buffer});
@@ -2375,7 +2442,7 @@ const saveStore = (() => {
     saveStatus.textContent=gameNames[game];
     saveDialog.showModal();
     const previous=await saveStore.get(game);
-    if(previous&&saveDialog.open) saveStatus.textContent=gameNames[game]+' · uložené '+new Date(previous.created).toLocaleString('sk-SK');
+    if(previous&&saveDialog.open) saveStatus.textContent=gameNames[game]+' · Saved '+new Date(previous.created).toLocaleString('en-GB');
   };
   byId('closeSave').onclick=()=>saveDialog.close();
   saveDialog.addEventListener('close',()=>worker?.postMessage({type:'pause',paused:false}));
@@ -2394,17 +2461,17 @@ const saveStore = (() => {
     return {game,version:saveVersions[game],created:Date.now(),buffer};
   }
   async function loadPosition(record) {
-    if(!record) throw Error('V pamäti ešte nie je uložená pozícia tejto hry.');
-    if(record.game!==game) throw Error('Táto záloha patrí druhej hre. Spusti ju a otvor zálohu tam.');
-    if(record.version!==saveVersions[game]) throw Error('Záloha patrí inej verzii hry.');
+    if(!record) throw Error('There is no browser save for this game yet.');
+    if(record.game!==game) throw Error('This save belongs to another game. Open it from that game.');
+    if(record.version!==saveVersions[game]) throw Error('This save belongs to a different game version.');
     saveStore.checkSnapshot(new Uint8Array(record.buffer));
     await requestState('restore',record.buffer);
-    return 'Pozícia je obnovená. Zavri okno a pokračuj v hre.';
+    return 'State restored. Close this window to keep playing.';
   }
   byId('quickSave').onclick=()=>saving(async()=>{
     const record=await capture();
-    return await saveStore.put(game,record) ? 'Pozícia je uložená v prehliadači.'
-      : 'Pozícia je uložená pre toto otvorenie hry. Trvalé uloženie prehliadač nepovolil.';
+    return await saveStore.put(game,record) ? 'State saved in this browser.'
+      : 'State saved for this session. The browser did not allow persistent storage.';
   });
   byId('quickLoad').onclick=()=>saving(async()=>loadPosition(await saveStore.get(game)));
   byId('exportSave').onclick=()=>saving(async()=>{
@@ -2417,7 +2484,7 @@ const saveStore = (() => {
     a.click();
     a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
-    return 'Pozícia je pripravená v súbore na stiahnutie.';
+    return 'Save file ready to download.';
   });
   const readBackup=byId('readBackup');
   byId('importSave').onclick=()=>readBackup.click();
@@ -2429,7 +2496,7 @@ const saveStore = (() => {
 
   function closeWorker() {
     for(const job of requests.values()) {
-      clearTimeout(job.timer); job.reject(Error('Emulátor sa zatvoril.'));
+      clearTimeout(job.timer); job.reject(Error('The emulator closed.'));
     }
     requests.clear();
     worker?.terminate();
@@ -2530,7 +2597,7 @@ const saveStore = (() => {
     const currentWorker = worker;
     return new Promise((resolve, reject) => {
       let started = false;
-      const timer = setTimeout(() => reject(Error('Časový limit spustenia emulátora')), 12000);
+      const timer = setTimeout(() => reject(Error('The emulator took too long to start.')), 12000);
       function fail(error) {
         clearTimeout(timer);
         if (started) showLibrary(error.message);
@@ -2562,7 +2629,7 @@ const saveStore = (() => {
               break;
             case 'filter':
               setFilterAppearance(data.enabled);
-              if (data.unavailable) notice('Na vyhladenie treba funkčný WebGL. Ostré pixely sú dostupné.');
+              if (data.unavailable) notice('Scale2× requires WebGL. Pixel mode is still available.');
               break;
             case 'fatal':
               fail(Error(data.message));
@@ -2597,10 +2664,10 @@ const saveStore = (() => {
   for(const button of bootButtons) button.onclick=async()=>{
     game=button.dataset.game;
     bootButtons.forEach(entry=>entry.disabled=true);
-    status.textContent='Spúšťam '+gameNames[game]+'…';
+    status.textContent='Starting '+gameNames[game]+'…';
     try {
       if(!window.Worker||!window.OffscreenCanvas||!nativeCanvas.transferControlToOffscreen||!window.DecompressionStream) {
-        throw Error('Na tento spúšťač treba aktuálny Chrome, Firefox alebo Safari.');
+        throw Error('This launcher requires a recent version of Chrome, Firefox, or Safari.');
       }
       const audio=prepareAudio().catch(()=>null);
       await loadWasm();
@@ -2621,7 +2688,7 @@ const saveStore = (() => {
 
     } catch(error) {
       console.error(error);
-      showLibrary(error.message||'Hru sa nepodarilo spustiť.');
+      showLibrary(error.message||'Could not start the game.');
     }
   };
 })();
