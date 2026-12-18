@@ -77,7 +77,7 @@
     #games-traffic td{font-variant-numeric:tabular-nums}
     #games-traffic button{font:inherit;color:var(--gold);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 11px;cursor:pointer}
     #games-traffic p{margin:0 0 7px}
-    #games-traffic .games-traffic-note{color:var(--muted);max-width:65ch;margin-top:10px}
+    #games-traffic-status:empty{display:none}
   </style>
 </head>
 <body>
@@ -200,20 +200,16 @@
     <footer><svg class="footer-logo" width="100" height="18" viewBox="286 363 1134 204" role="img" aria-label="CevanAI"><use href="#cevanai-wordmark"/></svg><span aria-hidden="true">·</span><span>Play directly in your browser</span><span aria-hidden="true">·</span><button id="games-traffic-open" type="button">Visitor statistics</button><span aria-hidden="true">·</span><a class="footer-contact" href="mailto:cevan@zoznam.sk">CONTACT ME</a></footer>
     <dialog id="games-traffic" aria-labelledby="games-traffic-title">
       <div class="games-traffic-header"><h2 id="games-traffic-title">Visitor statistics</h2><form method="dialog"><button id="games-traffic-close" type="submit" autofocus>Close</button></form></div>
-      <p><strong>Site visits:</strong> <b id="games-traffic-visits">—</b> total · <b id="games-traffic-uniques">—</b> unique browsers</p>
+      <p><strong>Site visits:</strong> <b id="games-traffic-visits">—</b></p>
       <details id="games-traffic-details" open>
         <summary>Game link statistics</summary>
         <table aria-label="Game link statistics">
-          <thead><tr><th scope="col">Game</th><th scope="col">Opens</th><th scope="col">Unique</th></tr></thead>
+          <thead><tr><th scope="col">Game</th><th scope="col">Opens</th></tr></thead>
           <tbody id="games-traffic-body"></tbody>
         </table>
       </details>
-      <button id="games-traffic-refresh" type="button">Refresh counts</button>
+      <button id="games-traffic-refresh" type="button">Refresh</button>
       <p id="games-traffic-status" role="status"></p>
-      <p id="games-traffic-local" hidden>Local preview: visits and clicks are not counted.</p>
-      <p class="games-traffic-note">Opens are clicks on game links, not confirmed plays. If country counting is enabled, our counter stores the approximate country, not your IP address. A random ID is saved in this browser only if you allow unique counting.</p>
-      <button id="games-traffic-choice" type="button" aria-pressed="false">Allow unique counting</button>
-      <p id="games-traffic-choice-status" role="status"></p>
     </dialog>
 
   </div>
@@ -228,58 +224,27 @@
   if (!VALID.test(ENDPOINT)) return;
   const canRecord = location.protocol === 'https:' || location.hostname === 'localhost';
   const cards = [...document.querySelectorAll('a.game[data-counter-id]')];
-  const uniqKey = 'cevan.games.stats.browser.v1';
-  const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
   const el = (id) => document.getElementById(id);
   const number = new Intl.NumberFormat('en');
   const rows = new Map();
-  let browser = '', visited = false;
-  try {
-    const stored = localStorage.getItem(uniqKey);
-    if (uuid.test(stored || '')) browser = stored;
-  } catch (_) {}
-  el('games-traffic-local').hidden = canRecord;
-  el('games-traffic-choice').hidden = !canRecord;
-  function paintChoice() {
-    el('games-traffic-choice').textContent = browser ? 'Turn off unique counting' : 'Allow unique counting';
-    el('games-traffic-choice').setAttribute('aria-pressed',String(Boolean(browser)));
-  }
-  paintChoice();
+  let visited = false;
   for (const link of cards) {
     const row = el('games-traffic-body').insertRow();
     const label = document.createElement('th');
     label.scope = 'row';
     label.textContent = link.querySelector('h3').textContent;
     row.append(label);
-    const total = row.insertCell(), unique = row.insertCell();
-    total.textContent = unique.textContent = '—';
-    rows.set(link.dataset.counterId,[total,unique]);
+    const total = row.insertCell();
+    total.textContent = '—';
+    rows.set(link.dataset.counterId,total);
   }
-  function record(target,type = 'hit') {
+  function record(target) {
     if (!canRecord) return;
     // Don't wait before following the link. A plain POST avoids a CORS preflight.
     fetch(writeURL, {method:'POST',mode:'no-cors',credentials:'omit',
-      keepalive:true,referrerPolicy:'origin',body:JSON.stringify({target,type,browser})
+      keepalive:true,referrerPolicy:'origin',body:JSON.stringify({target,type:'hit',browser:''})
     }).catch(() => {});
   }
-  el('games-traffic-choice').addEventListener('click',() => {
-    try {
-      if (browser) {
-        localStorage.removeItem(uniqKey);
-        browser = '';
-      } else {
-        const id = crypto.randomUUID();
-        localStorage.setItem(uniqKey,id);
-        if (localStorage.getItem(uniqKey) !== id) throw new Error();
-        browser = id;
-        if (visited) record('site','identify');
-      }
-      el('games-traffic-choice-status').textContent = '';
-      paintChoice();
-    } catch (_) {
-      el('games-traffic-choice-status').textContent = 'This browser could not save your preference.';
-    }
-  });
   function click(e) {
     if (!e.isTrusted || e.defaultPrevented ||
         !((e.type === 'click' && e.button === 0) || (e.type === 'auxclick' && e.button === 1))) return;
@@ -312,15 +277,14 @@
     }
     window.cevanGamesCounterData = (result) => {
       if (!result || !result.ok || !result.stats) return;
-      function paint(pair,data) {
-        if (!data || ![data.total,data.unique].every(v => Number.isSafeInteger(v) && v >= 0)) return false;
-        pair[0].textContent = number.format(data.total);
-        pair[1].textContent = number.format(data.unique);
+      function paint(cell,data) {
+        if (!data || !Number.isSafeInteger(data.total) || data.total < 0) return false;
+        cell.textContent = number.format(data.total);
         return true;
       }
-      received = paint([el('games-traffic-visits'),el('games-traffic-uniques')],result.stats.site);
+      received = paint(el('games-traffic-visits'),result.stats.site);
       el('games-traffic-status').textContent = received ? '' : 'Counts temporarily unavailable.';
-      for (const [id,pair] of rows) paint(pair,result.stats[id]);
+      for (const [id,cell] of rows) paint(cell,result.stats[id]);
     };
     script.onload = script.onerror = finish;
     document.head.append(script);
