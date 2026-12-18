@@ -63,7 +63,7 @@
     @media(max-width:700px){.shell{max-width:510px;padding:24px 20px 28px}.masthead{padding-bottom:20px}main{padding-top:26px}.games{grid-template-columns:1fr;gap:22px}.poster{aspect-ratio:16/9}.card-body{padding:22px}.card-body h3{font-size:1.625rem}.play{margin-top:22px}.note{margin-top:24px}footer{margin-top:36px}}
     @media(prefers-reduced-motion:reduce){.game,.poster img{transition:none}.game:hover{transform:none}.game:hover .poster img{transform:none}}
   
-    #games-traffic-open{font:inherit;background:none;border:0;padding:0;cursor:pointer;color:var(--gold);text-decoration:underline;text-underline-offset:.2em;display:inline-flex;align-items:center;min-height:44px}
+    #games-traffic-open,.footer-contact{font:inherit;background:none;border:0;padding:0;cursor:pointer;color:var(--gold);text-decoration:underline;text-underline-offset:.2em;display:inline-flex;align-items:center;min-height:44px}
     #games-traffic{box-sizing:border-box;width:min(42rem,calc(100% - 24px));max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:clamp(14px,4vw,25px);background:#151923;border:1px solid var(--border);border-radius:16px;color:var(--text);font-size:.875rem;line-height:1.55;overflow:auto;overscroll-behavior:contain}
     #games-traffic::backdrop{background:rgba(4,6,12,.8)}
     #games-traffic h2{color:var(--text);margin:0;font-size:1.35rem}
@@ -197,7 +197,7 @@
       </section>
       <p class="note"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="6" y="3" width="11" height="11" rx="2"/><path d="M3 7v8a2 2 0 0 0 2 2h8"/></svg>Each game opens in a new tab.</p>
     </main>
-    <footer><svg class="footer-logo" width="100" height="18" viewBox="286 363 1134 204" role="img" aria-label="CevanAI"><use href="#cevanai-wordmark"/></svg><span aria-hidden="true">·</span><span>Play directly in your browser</span><span aria-hidden="true">·</span><button id="games-traffic-open" type="button">Visitor statistics</button></footer>
+    <footer><svg class="footer-logo" width="100" height="18" viewBox="286 363 1134 204" role="img" aria-label="CevanAI"><use href="#cevanai-wordmark"/></svg><span aria-hidden="true">·</span><span>Play directly in your browser</span><span aria-hidden="true">·</span><button id="games-traffic-open" type="button">Visitor statistics</button><span aria-hidden="true">·</span><a class="footer-contact" href="mailto:cevan@zoznam.sk">CONTACT ME</a></footer>
     <dialog id="games-traffic" aria-labelledby="games-traffic-title">
       <div class="games-traffic-header"><h2 id="games-traffic-title">Visitor statistics</h2><form method="dialog"><button id="games-traffic-close" type="submit" autofocus>Close</button></form></div>
       <p><strong>Site visits:</strong> <b id="games-traffic-visits">—</b> total · <b id="games-traffic-uniques">—</b> unique browsers</p>
