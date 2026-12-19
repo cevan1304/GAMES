@@ -78,6 +78,20 @@
     #games-traffic button{font:inherit;color:var(--gold);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 11px;cursor:pointer}
     #games-traffic p{margin:0 0 7px}
     #games-traffic-status:empty{display:none}
+    #games-app-notice{position:fixed;inset:0;margin:auto;width:min(460px,calc(100% - 32px));max-width:none;max-height:calc(100% - 32px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;padding:22px;border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text);box-shadow:0 20px 70px #000b}
+    #games-app-notice::backdrop{background:#080b10cc}
+    #games-app-notice h2{margin:8px 0 10px;font-size:clamp(1.3rem,5.6vw,1.65rem);line-height:1.15}
+    #games-app-notice p{margin:0 0 12px;color:var(--muted);font-size:.96rem;line-height:1.45}
+    #games-app-notice .games-app-tag{margin:0;color:var(--gold);font-size:.72rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+    #games-app-notice .games-app-steps{padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text)}
+    #games-app-notice .games-app-actions{display:flex;flex-wrap:wrap;gap:8px}
+    #games-app-notice button{flex:1 1 124px;min-height:44px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:transparent;color:var(--text);font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation}
+    #games-app-notice #games-app-copy{background:var(--gold);border-color:var(--gold);color:#101319}
+    #games-app-notice :is(button,input):focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+    #games-app-notice #games-app-status{margin:10px 0 0}
+    #games-app-notice #games-app-status:empty{margin:0}
+    #games-app-notice #games-app-link{display:block;width:100%;margin-top:7px;padding:9px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);font:inherit;font-size:16px}
+    #games-app-notice #games-app-link[hidden]{display:none}
   </style>
 </head>
 <body>
@@ -198,6 +212,18 @@
       <p class="note"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="6" y="3" width="11" height="11" rx="2"/><path d="M3 7v8a2 2 0 0 0 2 2h8"/></svg>Each game opens in a new tab.</p>
     </main>
     <footer><svg class="footer-logo" width="100" height="18" viewBox="286 363 1134 204" role="img" aria-label="CevanAI"><use href="#cevanai-wordmark"/></svg><span aria-hidden="true">·</span><span>Play directly in your browser</span><span aria-hidden="true">·</span><button id="games-traffic-open" type="button">Visitor statistics</button><span aria-hidden="true">·</span><a class="footer-contact" href="mailto:cevan@zoznam.sk">CONTACT ME</a></footer>
+    <dialog id="games-app-notice" aria-labelledby="games-app-title" aria-describedby="games-app-description">
+      <p class="games-app-tag">Browser tip</p>
+      <h2 id="games-app-title">Open GAMES in your browser</h2>
+      <p id="games-app-description">Some games may not work properly inside this app. For the best experience, use Chrome, Safari, or your usual browser.</p>
+      <p class="games-app-steps">Tap the app’s <strong>⋯</strong> menu and choose <strong>Open in browser</strong> if available. Or copy the link and paste it into your browser.</p>
+      <div class="games-app-actions">
+        <button id="games-app-copy" type="button">Copy link</button>
+        <button id="games-app-stay" type="button" autofocus>Stay here</button>
+      </div>
+      <p id="games-app-status" role="status"></p>
+      <input id="games-app-link" type="url" aria-label="GAMES page link" value="https://cevan1304.github.io/GAMES/" readonly hidden>
+    </dialog>
     <dialog id="games-traffic" aria-labelledby="games-traffic-title">
       <div class="games-traffic-header"><h2 id="games-traffic-title">Visitor statistics</h2><form method="dialog"><button id="games-traffic-close" type="submit" autofocus>Close</button></form></div>
       <p><strong>Site visits:</strong> <b id="games-traffic-visits">—</b></p>
@@ -310,6 +336,46 @@
   }
   document.addEventListener('visibilitychange',visit);
   visit();
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  // A social link or fbclid alone is not evidence that the site is inside an app.
+  const insideMeta = /\b(?:FBAN|FBAV|FB_IAB)\/|\bInstagram[\s\/]|\bIABMV\//i;
+  if (!insideMeta.test(navigator.userAgent || '')) return;
+  const dialog = document.getElementById('games-app-notice');
+  if (typeof dialog.showModal !== 'function') return;
+  // Dismissal is kept in this tab, with no identifier or network request.
+  const key = 'games:browser-tip-dismissed:v1';
+  try { if (sessionStorage.getItem(key) === '1') return; } catch (_) {}
+  const field = document.getElementById('games-app-link');
+  const status = document.getElementById('games-app-status');
+  document.getElementById('games-app-stay').addEventListener('click', () => dialog.close());
+  function closeNotice() {
+    try { sessionStorage.setItem(key, '1'); } catch (_) {}
+  }
+  dialog.addEventListener('close', closeNotice);
+  document.getElementById('games-app-copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(field.value);
+      field.hidden = true;
+      status.textContent = 'Link copied. Paste it into your browser.';
+    } catch (_) {
+      field.hidden = false;
+      field.focus();
+      field.select();
+      field.setSelectionRange(0, field.value.length);
+      status.textContent = 'Touch and hold the link to copy it.';
+    }
+  });
+  const openWhenVisible = () => {
+    if (document.visibilityState !== 'visible') return;
+    document.removeEventListener('visibilitychange', openWhenVisible);
+    if (!document.querySelector('dialog[open]')) dialog.showModal();
+  };
+  if (document.visibilityState === 'visible') openWhenVisible();
+  else document.addEventListener('visibilitychange', openWhenVisible);
 })();
 </script>
 </body>
